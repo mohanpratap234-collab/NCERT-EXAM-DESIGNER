@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NCERT EXAM DESIGNER — Design &amp; Develop Exams (Class 1–12)</title>
+  <meta name="description" content="NCERT EXAM DESIGNER — Free Google-inspired question paper studio for NCERT Classes 1 to 12 with 10%–100% difficulty cursor, NEP & Classic NCERT textbooks, and ad-free A4 exam printing." />
+  <meta name="keywords" content="NCERT EXAM DESIGNER, NCERT question paper generator, CBSE exam paper maker, Class 1 to 12 NCERT books, NEP 2020 NCERT textbooks, teacher exam builder" />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="NCERT EXAM DESIGNER" />
+  <meta property="og:title" content="NCERT EXAM DESIGNER — Free Class 1–12 Exam Paper Studio" />
+  <meta property="og:description" content="Design balanced CBSE & NCERT exam papers from Class 1 to 12 with a 10%–100% difficulty slider, full textbook catalog, and ad-free A4 printing." />
+  <meta property="og:locale" content="en_IN" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="NCERT EXAM DESIGNER — Class 1–12 Exam Paper Studio" />
+  <meta name="twitter:description" content="Design and print NCERT Class 1 to 12 exams calibrated from 10% to 100% difficulty." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='10' cy='10' r='5' fill='%234285f4'/%3E%3Ccircle cx='22' cy='10' r='5' fill='%23ea4335'/%3E%3Ccircle cx='10' cy='22' r='5' fill='%23fbbc05'/%3E%3Ccircle cx='22' cy='22' r='5' fill='%2334a853'/%3E%3C/svg%3E" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "NCERT EXAM DESIGNER",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Web",
+    "description": "Exam design and question paper generator covering all NCERT books from Class 1 to Class 12 with 10% to 100% step difficulty calibration.",
+    "inLanguage": ["en", "hi"]
+  }
+  </script>
+  <!-- Google AdSense Ready: Uncomment and paste your ca-pub Publisher ID when approved
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Google-Inspired Top Navigation Header -->
+  <header class="app-header no-print">
+    <div class="header-left">
+      <button type="button" class="brand-btn" id="brandHomeBtn" title="NCERT EXAM DESIGNER Home">
+        <span class="brand-dots" aria-hidden="true">
+          <span class="dot dot-blue"></span>
+          <span class="dot dot-red"></span>
+          <span class="dot dot-yellow"></span>
+          <span class="dot dot-green"></span>
+        </span>
+        <span class="brand-name">
+          <span class="brand-primary">NCERT</span>
+          <span class="brand-secondary">EXAM DESIGNER</span>
+        </span>
+      </button>
+    </div>
+
+    <!-- Clean Google-style Search Bar -->
+    <div class="header-search-wrap" role="search">
+      <div class="search-pill" id="globalSearchBox">
+        <svg class="icon-search" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+        </svg>
+        <input
+          type="search"
+          id="globalSearchInput"
+          placeholder="Search all NCERT books (Class 1–12), subjects, or chapters…"
+          aria-label="Search NCERT books, classes 1 to 12, subjects, or chapters"
+          autocomplete="off"
+        />
+        <kbd class="search-shortcut" title="Press / to search">/</kbd>
+        <button type="button" class="icon-btn search-clear hidden" id="clearSearchBtn" aria-label="Clear search">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </div>
+      <!-- Instant Search Suggestions Dropdown -->
+      <div class="search-dropdown hidden" id="searchDropdown" role="listbox" aria-label="Search results"></div>
+    </div>
+
+    <!-- Header Right Actions + Teacher ID + Ad Revenue + Light/Dark Mode Toggle -->
+    <div class="header-actions">
+      <button type="button" class="teacher-badge-btn" id="teacherBadgeBtn" title="School ID, Mobile &amp; Gmail Login (Mandatory)">
+        <span class="teacher-status-dot" aria-hidden="true"></span>
+        <span class="teacher-badge-text" id="teacherBadgeText">Login Required</span>
+      </button>
+
+      <button type="button" class="chip-action-btn" id="shareSiteBtn" title="Share NCERT EXAM DESIGNER with fellow teachers">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+          <path fill="currentColor" d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92c0-1.61-1.31-2.92-2.92-2.92z"/>
+        </svg>
+        <span class="hide-md">Share</span>
+      </button>
+
+      <button type="button" class="chip-action-btn" id="openSavedBtn" title="Saved Exam Papers">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path fill="currentColor" d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/>
+        </svg>
+        <span class="hide-sm">Saved</span>
+        <span class="badge-count" id="savedCountBadge">0</span>
+      </button>
+
+      <!-- Clear Light / Dark Mode Switch Button -->
+      <button
+        type="button"
+        class="theme-toggle-btn"
+        id="themeToggleBtn"
+        aria-label="Switch between Light and Dark mode"
+        aria-pressed="false"
+        title="Switch between Light and Dark mode"
+      >
+        <span class="theme-icon theme-icon-sun" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18">
+            <path fill="currentColor" d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58a.996.996 0 0 0-1.41 0 .996.996 0 0 0 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37a.996.996 0 0 0-1.41 0 .996.996 0 0 0 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0a.996.996 0 0 0 0-1.41l-1.06-1.06zm1.06-10.96a.996.996 0 0 0 0-1.41.996.996 0 0 0-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36a.996.996 0 0 0 0-1.41.996.996 0 0 0-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/>
+          </svg>
+        </span>
+        <span class="theme-icon theme-icon-moon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18">
+            <path fill="currentColor" d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/>
+          </svg>
+        </span>
+        <span class="theme-label" id="themeToggleLabel">Dark Mode</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Primary Navigation Tabs (Google Search-style Sub-bar) -->
+  <nav class="subnav-bar no-print" aria-label="Workspace Views">
+    <div class="subnav-inner">
+      <button type="button" class="subnav-tab active" data-view="designer">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+        <span>Exam Designer</span>
+      </button>
+      <button type="button" class="subnav-tab" data-view="library">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z"/></svg>
+        <span>All NCERT Books (Class 1–12)</span>
+      </button>
+      <button type="button" class="subnav-tab" data-view="preview">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
+        <span>Paper Sheet &amp; Export</span>
+      </button>
+      <div class="subnav-status" id="activeContextSummary">
+        Class 10 • Mathematics • Difficulty: 50%
+      </div>
+    </div>
+  </nav>
+
+  <main class="app-main">
+    <!-- Top Revenue Ad Leaderboard (Active across studio until exam print; hidden in @media print) -->
+    <aside class="ad-slot ad-banner-top no-print" id="adSlotTopBanner" data-ad-slot="leaderboard-top" aria-label="Sponsored Advertisement">
+      <div class="ad-slot-inner" id="adSlotTopInner"></div>
+    </aside>
+
+    <!-- ==================== VIEW 1: EXAM DESIGNER STUDIO ==================== -->
+    <section id="view-designer" class="view-section active">
+      <div class="designer-grid">
+        <!-- LEFT / TOP PANEL: Configuration, NCERT Selector & 10–100% Difficulty Cursor -->
+        <aside class="studio-sidebar no-print">
+          <!-- Card 1: Class 1 to 12 & NCERT Book Selector -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">1. Select Class &amp; NCERT Book</h2>
+                <p class="card-subtitle">Complete NCERT syllabus from Class 1 to 12</p>
+              </div>
+              <span class="pill-tag" id="selectedClassBadge">Class 10</span>
+            </div>
+
+            <!-- Class 1 to 12 Selector Grid -->
+            <div class="field-group">
+              <label class="field-label">Class (1 to 12)</label>
+              <div class="class-pills-grid" id="classPillsGrid" role="radiogroup" aria-label="Select Class 1 to 12"></div>
+            </div>
+
+            <!-- Stream Filter (Visible primarily for Class 11 & 12) -->
+            <div class="field-group hidden" id="streamFilterGroup">
+              <label class="field-label">Stream (Senior Secondary)</label>
+              <div class="segmented-row" id="streamFilterRow"></div>
+            </div>
+
+            <!-- Book Dropdown / Quick Picker -->
+            <div class="field-group">
+              <div class="label-row">
+                <label class="field-label" for="bookSelect">NCERT Textbook</label>
+                <span class="edition-pill" id="bookEditionBadge">Classic</span>
+              </div>
+              <select id="bookSelect" class="google-select" aria-label="Select NCERT Book"></select>
+              <div class="book-meta-strip" id="bookMetaStrip"></div>
+            </div>
+
+            <!-- Chapter Selection -->
+            <div class="field-group">
+              <div class="label-row">
+                <label class="field-label">Chapters / Units (<span id="selectedChaptersCount">0</span> selected)</label>
+                <div class="mini-link-group">
+                  <button type="button" class="text-btn" id="selectAllChaptersBtn">All</button>
+                  <button type="button" class="text-btn" id="clearChaptersBtn">None</button>
+                </div>
+              </div>
+              <div class="chapters-checklist" id="chaptersChecklist"></div>
+            </div>
+          </div>
+
+          <!-- Card 2: Difficulty Level Cursor (10% to 100%, step 10) -->
+          <div class="card difficulty-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">2. Difficulty Level Cursor</h2>
+                <p class="card-subtitle">Drag the cursor or click any 10% step (10% to 100%)</p>
+              </div>
+              <div class="difficulty-value-badge" id="difficultyBadge" data-tier="medium">
+                <span id="difficultyPercentText">50%</span>
+                <span class="tier-sep">•</span>
+                <span id="difficultyLabelText">Standard</span>
+              </div>
+            </div>
+
+            <!-- Custom Tactile Google-style 10-step Cursor Slider -->
+            <div class="slider-wrapper">
+              <div class="slider-track-container">
+                <div class="slider-track-bg"></div>
+                <div class="slider-track-fill" id="sliderTrackFill" style="width: 44.44%;"></div>
+                <input
+                  type="range"
+                  id="difficultySlider"
+                  class="difficulty-range"
+                  min="10"
+                  max="100"
+                  step="10"
+                  value="50"
+                  aria-label="Exam difficulty level from 10 percent to 100 percent in steps of 10"
+                />
+              </div>
+
+              <!-- Clickable 10, 20, 30 ... 100% Tick Stops -->
+              <div class="slider-ticks" id="sliderTicks" role="group" aria-label="Difficulty percentage stops">
+                <button type="button" class="tick-btn" data-val="10">10%</button>
+                <button type="button" class="tick-btn" data-val="20">20%</button>
+                <button type="button" class="tick-btn" data-val="30">30%</button>
+                <button type="button" class="tick-btn" data-val="40">40%</button>
+                <button type="button" class="tick-btn active" data-val="50">50%</button>
+                <button type="button" class="tick-btn" data-val="60">60%</button>
+                <button type="button" class="tick-btn" data-val="70">70%</button>
+                <button type="button" class="tick-btn" data-val="80">80%</button>
+                <button type="button" class="tick-btn" data-val="90">90%</button>
+                <button type="button" class="tick-btn" data-val="100">100%</button>
+              </div>
+            </div>
+
+            <!-- Live Cognitive & Question Mix Breakdown -->
+            <div class="cognitive-box">
+              <div class="cognitive-desc" id="difficultyDescription">
+                Balanced NCERT/CBSE exam blueprint combining foundational recall, comprehension, and practical application.
+              </div>
+              <div class="mix-bar" aria-label="Difficulty composition bar">
+                <div class="mix-seg mix-easy" id="mixEasyBar" style="width: 30%;" title="Recall / Easy"></div>
+                <div class="mix-seg mix-medium" id="mixMedBar" style="width: 50%;" title="Concept / Application"></div>
+                <div class="mix-seg mix-hard" id="mixHardBar" style="width: 20%;" title="HOTS / Analytical"></div>
+              </div>
+              <div class="mix-legend">
+                <span><i class="swatch easy"></i>Easy / Recall: <strong id="mixEasyPct">30%</strong></span>
+                <span><i class="swatch med"></i>Concept / App: <strong id="mixMedPct">50%</strong></span>
+                <span><i class="swatch hard"></i>HOTS / Mastery: <strong id="mixHardPct">20%</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: Exam Paper Blueprint & Metadata -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">3. Exam Blueprint</h2>
+                <p class="card-subtitle">Marks, duration, sections &amp; header info</p>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="field-group">
+                <label class="field-label" for="institutionInput">School / Board Name</label>
+                <input type="text" id="institutionInput" class="google-input" value="Central Model Senior Secondary School" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="examTitleInput">Exam Title</label>
+                <input type="text" id="examTitleInput" class="google-input" value="Periodic Assessment — NCERT Blueprint" />
+              </div>
+            </div>
+
+            <div class="form-grid-3">
+              <div class="field-group">
+                <label class="field-label" for="totalMarksSelect">Total Marks</label>
+                <select id="totalMarksSelect" class="google-select">
+                  <option value="20">20 Marks</option>
+                  <option value="40">40 Marks</option>
+                  <option value="50">50 Marks</option>
+                  <option value="80" selected>80 Marks</option>
+                  <option value="100">100 Marks</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="durationSelect">Time Allowed</label>
+                <select id="durationSelect" class="google-select">
+                  <option value="45 Mins">45 Mins</option>
+                  <option value="1 Hour">1 Hour</option>
+                  <option value="1.5 Hours">1.5 Hours</option>
+                  <option value="2 Hours">2 Hours</option>
+                  <option value="3 Hours" selected>3 Hours</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="patternSelect">Paper Format</label>
+                <select id="patternSelect" class="google-select">
+                  <option value="balanced" selected>CBSE Standard</option>
+                  <option value="objective">MCQ + Objective</option>
+                  <option value="descriptive">Subjective / Long</option>
+                  <option value="competency">Competency / Case</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="action-stack">
+              <button type="button" class="btn-primary-google btn-lg" id="generateExamBtn">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z"/></svg>
+                <span>Generate Exam Paper</span>
+              </button>
+              <button type="button" class="btn-outline-google" id="openAddQuestionModalBtn">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                <span>Add Custom Question</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Sidebar Revenue Ad Card (Hidden in exam print) -->
+          <aside class="ad-slot ad-sidebar-card no-print" id="adSlotSidebar" data-ad-slot="sidebar-partner" aria-label="Sponsored Partner Advertisement">
+            <div class="ad-slot-inner" id="adSlotSidebarInner"></div>
+          </aside>
+        </aside>
+
+        <!-- RIGHT PANEL: Interactive Exam Builder & Live Question Paper -->
+        <div class="studio-workspace">
+          <!-- Workspace Toolbar -->
+          <div class="workspace-toolbar card no-print">
+            <div class="toolbar-stats">
+              <div class="stat-pill">
+                <span class="stat-k">Questions</span>
+                <strong id="statQuestions">0</strong>
+              </div>
+              <div class="stat-pill">
+                <span class="stat-k">Total Marks</span>
+                <strong id="statMarks">0</strong>
+              </div>
+              <div class="stat-pill">
+                <span class="stat-k">Target Difficulty</span>
+                <strong id="statDifficulty">50%</strong>
+              </div>
+            </div>
+
+            <div class="toolbar-actions">
+              <label class="toggle-inline" title="Show or hide examiner answer key and marking scheme">
+                <input type="checkbox" id="showAnswersToggle" />
+                <span>Answer Key</span>
+              </label>
+              <button type="button" class="btn-tonal-google" id="saveExamBtn" title="Save exam paper locally">
+                <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"/></svg>
+                <span>Save</span>
+              </button>
+              <button type="button" class="btn-outline-google" id="goPreviewBtn">
+                <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
+                <span>Print / PDF</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Interactive Question Paper List -->
+          <div class="paper-canvas card" id="designerPaperCanvas">
+            <!-- Header Preview inside Designer -->
+            <div class="paper-header-preview" id="paperHeaderPreview"></div>
+
+            <!-- Sectioned Questions Container -->
+            <div class="questions-list" id="designerQuestionsList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: ALL NCERT BOOKS (CLASS 1 TO 12) ==================== -->
+    <section id="view-library" class="view-section">
+      <div class="library-hero card">
+        <div class="library-hero-top">
+          <div>
+            <h1 class="hero-title">Complete NCERT Textbook Catalog (Class 1 to 12)</h1>
+            <p class="hero-subtitle">Browse every official NCERT book across Primary, Middle, Secondary &amp; Senior Secondary streams — including New NEP/NCF &amp; Classic editions. Click any book to inspect chapters or launch an exam immediately.</p>
+          </div>
+          <div class="library-count-badge" id="libraryCountBadge">0 Books</div>
+        </div>
+
+        <!-- Library Filters -->
+        <div class="library-filters">
+          <div class="filter-row">
+            <span class="filter-label">Filter by Class:</span>
+            <div class="class-filter-pills" id="libraryClassFilter"></div>
+          </div>
+          <div class="filter-row split-row">
+            <div class="filter-group-inline">
+              <span class="filter-label">Edition:</span>
+              <div class="pill-toggle-group" id="libraryEditionFilter">
+                <button type="button" class="filter-pill active" data-edition="all">All Editions</button>
+                <button type="button" class="filter-pill" data-edition="NEP">New NEP / NCF</button>
+                <button type="button" class="filter-pill" data-edition="Classic">Classic NCERT</button>
+              </div>
+            </div>
+            <div class="filter-group-inline">
+              <span class="filter-label">Subject:</span>
+              <select id="librarySubjectFilter" class="google-select compact-select" aria-label="Filter library by subject">
+                <option value="all">All Subjects</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Books Grid -->
+      <div class="books-grid" id="libraryBooksGrid"></div>
+    </section>
+
+    <!-- ==================== VIEW 3: PRINT-READY PAPER PREVIEW & EXPORT ==================== -->
+    <section id="view-preview" class="view-section">
+      <div class="preview-controls card no-print">
+        <div class="preview-controls-left">
+          <h2 class="card-title">Print-Ready Question Paper &amp; Export</h2>
+          <p class="card-subtitle">Revenue ads stay active until exam printing — your printed/PDF exam paper is 100% ad-free.</p>
+        </div>
+        <div class="preview-controls-right">
+          <label class="toggle-inline">
+            <input type="checkbox" id="previewAnswerKeyToggle" />
+            <span>Include Answer Key Page</span>
+          </label>
+          <button type="button" class="btn-outline-google" id="exportDocBtn">Export .DOC</button>
+          <button type="button" class="btn-outline-google" id="exportMdBtn">Export .MD</button>
+          <button type="button" class="btn-outline-google" id="exportJsonBtn">Export JSON</button>
+          <button type="button" class="btn-primary-google" id="printPaperBtn">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
+            <span>Print / Save as PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Pre-Print Sponsored Banner (Active until print; automatically hidden on print) -->
+      <aside class="ad-slot ad-preview-banner no-print" id="adSlotPreviewBanner" data-ad-slot="pre-print-banner" aria-label="Pre-Print Sponsored Banner">
+        <div class="ad-slot-inner" id="adSlotPreviewInner"></div>
+      </aside>
+
+      <!-- Printable A4 Sheet (Always 100% Ad-Free) -->
+      <div class="a4-sheet-container">
+        <article class="a4-paper" id="printablePaperSheet"></article>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODALS & DRAWERS ==================== -->
+  <!-- Add / Edit Question Modal -->
+  <div class="modal-backdrop hidden no-print" id="questionModal" role="dialog" aria-modal="true" aria-labelledby="questionModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="questionModalTitle">Add Custom Question</h3>
+        <button type="button" class="icon-btn" id="closeQuestionModalBtn" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </div>
+      <form id="questionModalForm" class="modal-body">
+        <input type="hidden" id="editQuestionId" />
+        <div class="form-grid-3">
+          <div class="field-group">
+            <label class="field-label" for="qTypeInput">Question Type</label>
+            <select id="qTypeInput" class="google-select">
+              <option value="MCQ">MCQ (Objective)</option>
+              <option value="VSA">Very Short Answer</option>
+              <option value="SA">Short Answer</option>
+              <option value="LA">Long Answer</option>
+              <option value="CASE">Case-Based / HOTS</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="qMarksInput">Marks</label>
+            <input type="number" id="qMarksInput" class="google-input" min="1" max="20" value="2" required />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="qDiffInput">Difficulty (10–100%)</label>
+            <select id="qDiffInput" class="google-select">
+              <option value="10">10% (Foundational)</option>
+              <option value="20">20% (Easy)</option>
+              <option value="30">30% (Elementary)</option>
+              <option value="40">40% (Moderate-Easy)</option>
+              <option value="50" selected>50% (Standard)</option>
+              <option value="60">60% (Moderate-Hard)</option>
+              <option value="70">70% (Challenging)</option>
+              <option value="80">80% (Advanced HOTS)</option>
+              <option value="90">90% (Rigorous)</option>
+              <option value="100">100% (Mastery)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="qChapterInput">Chapter / Topic</label>
+          <input type="text" id="qChapterInput" class="google-input" placeholder="e.g., Quadratic Equations" required />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="qPromptInput">Question Prompt</label>
+          <textarea id="qPromptInput" class="google-textarea" rows="3" placeholder="Enter the question text…" required></textarea>
+        </div>
+
+        <div class="field-group" id="qOptionsGroup">
+          <label class="field-label" for="qOptionsInput">MCQ Options (one per line, A–D)</label>
+          <textarea id="qOptionsInput" class="google-textarea" rows="4" placeholder="Option A&#10;Option B&#10;Option C&#10;Option D"></textarea>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="qAnswerInput">Answer / Marking Scheme Hint</label>
+          <textarea id="qAnswerInput" class="google-textarea" rows="2" placeholder="Model answer or key evaluation points…"></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-outline-google" id="cancelQuestionModalBtn">Cancel</button>
+          <button type="submit" class="btn-primary-google">Save Question</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Book Chapters Explorer Modal -->
+  <div class="modal-backdrop hidden no-print" id="bookDetailModal" role="dialog" aria-modal="true" aria-labelledby="bookDetailTitle">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div>
+          <span class="pill-tag" id="bookDetailMeta">Class • Subject</span>
+          <h3 id="bookDetailTitle" style="margin-top:6px;">Book Title</h3>
+        </div>
+        <button type="button" class="icon-btn" id="closeBookDetailBtn" aria-label="Close book details">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="card-subtitle" id="bookDetailDesc" style="margin-bottom:14px;"></p>
+        <h4 class="section-mini-heading">Chapters Included in This NCERT Textbook</h4>
+        <ol class="chapter-detail-list" id="bookDetailChapters"></ol>
+      </div>
+      <div class="modal-footer">
+        <a class="btn-outline-google" id="officialNcertLink" href="https://ncert.nic.in/textbook.php" target="_blank" rel="noopener noreferrer">Official NCERT Portal ↗</a>
+        <button type="button" class="btn-primary-google" id="useBookForExamBtn">Design Exam from This Book</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Saved Papers Drawer Modal -->
+  <div class="modal-backdrop hidden no-print" id="savedModal" role="dialog" aria-modal="true" aria-labelledby="savedModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="savedModalTitle">Saved Exam Papers</h3>
+        <button type="button" class="icon-btn" id="closeSavedModalBtn" aria-label="Close saved exams">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="savedPapersList"></div>
+    </div>
+  </div>
+
+  <!-- Mandatory School ID, Mobile & Gmail Login Gate Modal -->
+  <div class="modal-backdrop hidden no-print" id="teacherAuthModal" role="dialog" aria-modal="true" aria-labelledby="teacherAuthTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="teacher-gate-head">
+          <span class="brand-dots" aria-hidden="true">
+            <span class="dot dot-blue"></span>
+            <span class="dot dot-red"></span>
+            <span class="dot dot-yellow"></span>
+            <span class="dot dot-green"></span>
+          </span>
+          <div>
+            <h3 id="teacherAuthTitle">NCERT EXAM DESIGNER — Teacher Login</h3>
+            <p class="card-subtitle">School Teacher ID, Mobile Number, and @gmail.com address are mandatory to access the designer.</p>
+          </div>
+        </div>
+        <button type="button" class="icon-btn hidden" id="closeTeacherAuthBtn" aria-label="Close Teacher Login dialog">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </div>
+      <form id="teacherAuthForm" class="modal-body" novalidate>
+        <div class="form-grid-2">
+          <div class="field-group">
+            <label class="field-label" for="teacherIdInput">School Teacher ID <span class="req-star">*</span></label>
+            <input
+              type="text"
+              id="teacherIdInput"
+              class="google-input"
+              placeholder="e.g., TCH-2026-0412"
+              autocomplete="username"
+              required
+            />
+            <p class="field-hint">4–24 alphanumeric chars (-, /, _ allowed).</p>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="teacherMobileInput">Mobile Number <span class="req-star">*</span></label>
+            <input
+              type="tel"
+              id="teacherMobileInput"
+              class="google-input"
+              placeholder="e.g., 9876543210"
+              autocomplete="tel"
+              required
+            />
+            <p class="field-hint">10-digit mobile number mandatory.</p>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="teacherGmailInput">Gmail Address (@gmail.com) <span class="req-star">*</span></label>
+          <input
+            type="email"
+            id="teacherGmailInput"
+            class="google-input"
+            placeholder="e.g., ananya.sharma@gmail.com"
+            autocomplete="email"
+            required
+          />
+          <p class="field-hint">Only valid @gmail.com email addresses are accepted.</p>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field-group">
+            <label class="field-label" for="teacherNameInput">Examiner / Teacher Name <span class="req-star">*</span></label>
+            <input
+              type="text"
+              id="teacherNameInput"
+              class="google-input"
+              placeholder="e.g., Dr. Ananya Sharma"
+              required
+            />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="teacherSchoolInput">School / Institution Name <span class="req-star">*</span></label>
+            <input
+              type="text"
+              id="teacherSchoolInput"
+              class="google-input"
+              placeholder="e.g., Central Model School"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="form-error hidden" id="teacherAuthError" role="alert"></div>
+        <div class="modal-footer" style="padding: 14px 0 0; border-top: 1px solid var(--border-light); margin-top: 8px;">
+          <button type="button" class="btn-outline-google hidden" id="signOutTeacherBtn">Sign Out</button>
+          <button type="submit" class="btn-primary-google">Verify &amp; Login to NCERT EXAM DESIGNER</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Pre-Print Sponsor Confirmation Modal (Ads earn revenue until print; printed sheet stays 100% Ad-Free) -->
+  <div class="modal-backdrop hidden no-print" id="prePrintAdModal" role="dialog" aria-modal="true" aria-labelledby="prePrintAdTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="prePrintAdTitle">Preparing Ad-Free Examination Print</h3>
+          <p class="card-subtitle">Sponsored ad unit before printing — zero ads will appear on your exam sheet.</p>
+        </div>
+        <button type="button" class="icon-btn" id="closePrePrintModalBtn" aria-label="Close print sponsor dialog">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="ad-slot ad-modal-card" id="adSlotPrePrintModal" data-ad-slot="pre-print-sponsor">
+          <div class="ad-slot-inner" id="adSlotPrePrintInner"></div>
+        </div>
+        <div class="ad-free-guarantee">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm-1.06 13.54L7.4 12l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41-5.64 5.66z"/></svg>
+          <span>Verified Teacher ID <strong id="prePrintTeacherConfirm"></strong> • Output paper contains <strong>0 ads</strong>.</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-outline-google" id="cancelPrePrintBtn">Cancel</button>
+        <button type="button" class="btn-primary-google" id="confirmPrintPaperBtn">
+          <svg viewBox="0 0 24 24" width="17" height="17"><path fill="currentColor" d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
+          <span>Confirm &amp; Print Ad-Free Paper</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ad Revenue & Placement Status Modal -->
+  <div class="modal-backdrop hidden no-print" id="adRevenueModal" role="dialog" aria-modal="true" aria-labelledby="adRevenueModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="adRevenueModalTitle">Revenue Ads &amp; Print Policy</h3>
+          <p class="card-subtitle">Ads generate revenue across the website until the exam paper is printed.</p>
+        </div>
+        <button type="button" class="icon-btn" id="closeAdRevenueBtn" aria-label="Close ad revenue modal">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="adRevenueBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Feedback Notification -->
+  <div class="toast-container no-print" id="toastContainer" aria-live="polite"></div>
+
+  <!-- Standard defer scripts (work via both file:// and http:// without CORS issues) -->
+  <script defer src="js/ncert-catalog.js"></script>
+  <script defer src="js/exam-engine.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>

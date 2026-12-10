@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Update the Sitemap URL below once deployed to your public domain (GitHub Pages / Vercel / Netlify / Cloudflare Pages)
+Sitemap: https://example.com/sitemap.xml
