@@ -77,8 +77,7 @@
     );
   }
 
-  // ==================== MANDATORY SCHOOL ID, MOBILE & GMAIL LOGIN ====================
-  const TEACHER_ID_REGEX = /^[A-Za-z0-9][A-Za-z0-9\-\/_]{3,23}$/;
+  // ==================== MANDATORY MOBILE & GMAIL LOGIN (NO TEACHER ID REQUIRED) ====================
   const MOBILE_REGEX = /^[6-9]\d{9}$/;
   const GMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@gmail\.com$/i;
 
@@ -93,7 +92,6 @@
   function isTeacherSessionValid(t) {
     return Boolean(
       t &&
-      TEACHER_ID_REGEX.test(t.teacherId || "") &&
       MOBILE_REGEX.test(t.mobile || "") &&
       GMAIL_REGEX.test(t.gmail || "") &&
       t.teacherName &&
@@ -126,12 +124,12 @@
     if (!btn || !txt) return;
     if (isTeacherSessionValid(state.teacher)) {
       btn.classList.add("verified");
-      txt.textContent = `ID: ${state.teacher.teacherId}`;
-      btn.title = `Verified: ${state.teacher.teacherName} | ID: ${state.teacher.teacherId} | Mobile: ${state.teacher.mobile} | ${state.teacher.gmail} — Click to edit or sign out`;
+      txt.textContent = state.teacher.teacherName;
+      btn.title = `Verified: ${state.teacher.teacherName} | Mobile: ${state.teacher.mobile} | ${state.teacher.gmail} — Click to edit or sign out`;
     } else {
       btn.classList.remove("verified");
       txt.textContent = "Login Required";
-      btn.title = "School Teacher ID, Mobile Number & @gmail.com login required";
+      btn.title = "Mobile Number & @gmail.com login required";
     }
   }
 
@@ -152,7 +150,6 @@
     signOutBtn.classList.toggle("hidden", !isVerified);
 
     if (isVerified) {
-      $("teacherIdInput").value = state.teacher.teacherId;
       $("teacherMobileInput").value = state.teacher.mobile;
       $("teacherGmailInput").value = state.teacher.gmail;
       $("teacherNameInput").value = state.teacher.teacherName;
@@ -162,24 +159,17 @@
     }
 
     modal.classList.remove("hidden");
-    setTimeout(() => $("teacherIdInput").focus(), 40);
+    setTimeout(() => $("teacherMobileInput").focus(), 40);
   }
 
   function handleTeacherAuthSubmit(e) {
     e.preventDefault();
-    const idVal = $("teacherIdInput").value.trim().toUpperCase();
     const mobileVal = normalizeMobile($("teacherMobileInput").value);
     const gmailVal = $("teacherGmailInput").value.trim().toLowerCase();
     const nameVal = $("teacherNameInput").value.trim();
     const schoolVal = $("teacherSchoolInput").value.trim();
     const errEl = $("teacherAuthError");
 
-    if (!TEACHER_ID_REGEX.test(idVal)) {
-      errEl.textContent = "Please enter a valid School Teacher ID (4–24 characters, letters/numbers/-/_// only, e.g. TCH-2026-0412).";
-      errEl.classList.remove("hidden");
-      $("teacherIdInput").focus();
-      return;
-    }
     if (!MOBILE_REGEX.test(mobileVal)) {
       errEl.textContent = "Please enter a valid 10-digit Mobile Number (starting with 6–9, e.g. 9876543210).";
       errEl.classList.remove("hidden");
@@ -207,7 +197,6 @@
 
     errEl.classList.add("hidden");
     state.teacher = {
-      teacherId: idVal,
       mobile: mobileVal,
       gmail: gmailVal,
       teacherName: nameVal,
@@ -225,7 +214,7 @@
     $("teacherAuthModal").classList.add("hidden");
     renderDesignerPaper();
     renderPrintablePreview();
-    showToast(`Logged in to NCERT EXAM DESIGNER (${idVal})`);
+    showToast(`Logged in to NCERT EXAM DESIGNER (${nameVal})`);
   }
 
   function signOutTeacher() {
@@ -235,7 +224,7 @@
     } catch (_) {}
     updateTeacherBadge();
     openTeacherModal(true);
-    showToast("Signed out — School ID, Mobile & Gmail required to continue");
+    showToast("Signed out — Mobile & Gmail required to continue");
   }
 
   function requireTeacherId() {
@@ -243,7 +232,7 @@
       return true;
     }
     openTeacherModal(true);
-    showToast("School ID, Mobile Number & @gmail.com login required");
+    showToast("Mobile Number & @gmail.com login required");
     return false;
   }
 
@@ -424,7 +413,7 @@
   function openPrePrintSponsorModal() {
     if (!requireTeacherId()) return;
     renderAdSlot("pre-print-sponsor", "adSlotPrePrintInner");
-    $("prePrintTeacherConfirm").textContent = `${state.teacher.teacherId} (${state.teacher.teacherName} • ${state.teacher.gmail})`;
+    $("prePrintTeacherConfirm").textContent = `${state.teacher.teacherName} (${state.teacher.gmail})`;
     $("prePrintAdModal").classList.remove("hidden");
   }
 
@@ -1289,7 +1278,6 @@
       appName: "NCERT EXAM DESIGNER",
       institution: state.institution,
       examTitle: state.examTitle,
-      teacherId: state.teacher.teacherId,
       teacherName: state.teacher.teacherName,
       mobile: state.teacher.mobile,
       gmail: state.teacher.gmail,
@@ -1324,7 +1312,6 @@
     saved.unshift({
       id: "exam_" + Date.now(),
       savedAt: new Date().toLocaleString(),
-      teacherId: state.teacher.teacherId,
       teacherName: state.teacher.teacherName,
       mobile: state.teacher.mobile,
       gmail: state.teacher.gmail,

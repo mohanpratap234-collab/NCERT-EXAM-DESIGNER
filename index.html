@@ -77,7 +77,7 @@
 
     <!-- Header Right Actions + Teacher ID + Ad Revenue + Light/Dark Mode Toggle -->
     <div class="header-actions">
-      <button type="button" class="teacher-badge-btn" id="teacherBadgeBtn" title="School ID, Mobile &amp; Gmail Login (Mandatory)">
+      <button type="button" class="teacher-badge-btn" id="teacherBadgeBtn" title="Mobile &amp; Gmail Login (Mandatory)">
         <span class="teacher-status-dot" aria-hidden="true"></span>
         <span class="teacher-badge-text" id="teacherBadgeText">Login Required</span>
       </button>
@@ -562,7 +562,7 @@
     </div>
   </div>
 
-  <!-- Mandatory School ID, Mobile & Gmail Login Gate Modal -->
+  <!-- Mandatory Mobile & Gmail Login Gate Modal (No Teacher ID Required) -->
   <div class="modal-backdrop hidden no-print" id="teacherAuthModal" role="dialog" aria-modal="true" aria-labelledby="teacherAuthTitle">
     <div class="modal-card">
       <div class="modal-header">
@@ -574,28 +574,16 @@
             <span class="dot dot-green"></span>
           </span>
           <div>
-            <h3 id="teacherAuthTitle">NCERT EXAM DESIGNER — Teacher Login</h3>
-            <p class="card-subtitle">School Teacher ID, Mobile Number, and @gmail.com address are mandatory to access the designer.</p>
+            <h3 id="teacherAuthTitle">NCERT EXAM DESIGNER — Login</h3>
+            <p class="card-subtitle">Mobile Number and @gmail.com address are mandatory to access the designer (no Teacher ID required).</p>
           </div>
         </div>
-        <button type="button" class="icon-btn hidden" id="closeTeacherAuthBtn" aria-label="Close Teacher Login dialog">
+        <button type="button" class="icon-btn hidden" id="closeTeacherAuthBtn" aria-label="Close Login dialog">
           <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
         </button>
       </div>
       <form id="teacherAuthForm" class="modal-body" novalidate>
         <div class="form-grid-2">
-          <div class="field-group">
-            <label class="field-label" for="teacherIdInput">School Teacher ID <span class="req-star">*</span></label>
-            <input
-              type="text"
-              id="teacherIdInput"
-              class="google-input"
-              placeholder="e.g., TCH-2026-0412"
-              autocomplete="username"
-              required
-            />
-            <p class="field-hint">4–24 alphanumeric chars (-, /, _ allowed).</p>
-          </div>
           <div class="field-group">
             <label class="field-label" for="teacherMobileInput">Mobile Number <span class="req-star">*</span></label>
             <input
@@ -608,19 +596,18 @@
             />
             <p class="field-hint">10-digit mobile number mandatory.</p>
           </div>
-        </div>
-
-        <div class="field-group">
-          <label class="field-label" for="teacherGmailInput">Gmail Address (@gmail.com) <span class="req-star">*</span></label>
-          <input
-            type="email"
-            id="teacherGmailInput"
-            class="google-input"
-            placeholder="e.g., ananya.sharma@gmail.com"
-            autocomplete="email"
-            required
-          />
-          <p class="field-hint">Only valid @gmail.com email addresses are accepted.</p>
+          <div class="field-group">
+            <label class="field-label" for="teacherGmailInput">Gmail Address (@gmail.com) <span class="req-star">*</span></label>
+            <input
+              type="email"
+              id="teacherGmailInput"
+              class="google-input"
+              placeholder="e.g., ananya.sharma@gmail.com"
+              autocomplete="email"
+              required
+            />
+            <p class="field-hint">Only valid @gmail.com emails accepted.</p>
+          </div>
         </div>
 
         <div class="form-grid-2">
@@ -673,7 +660,7 @@
         </div>
         <div class="ad-free-guarantee">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm-1.06 13.54L7.4 12l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41-5.64 5.66z"/></svg>
-          <span>Verified Teacher ID <strong id="prePrintTeacherConfirm"></strong> • Output paper contains <strong>0 ads</strong>.</span>
+          <span>Verified Examiner <strong id="prePrintTeacherConfirm"></strong> • Output paper contains <strong>0 ads</strong>.</span>
         </div>
       </div>
       <div class="modal-footer">

@@ -13,7 +13,7 @@ A Google-inspired, zero-build web application for school teachers and examiners 
 
 ## Key Features
 
-- **Mandatory Examiner Login:** Requires a valid **School Teacher ID**, **10-digit Mobile Number**, **`@gmail.com` email address**, Examiner Name, and School Name.
+- **Mandatory Examiner Login:** Requires a valid **10-digit Mobile Number**, **`@gmail.com` email address**, Examiner Name, and School Name (no Teacher ID required).
 - **10%–100% Difficulty Cursor:** Interactive slider and clickable stops at `10%, 20%, 30%, 40%, 50%, 60%, 70%, 80%, 90%, 100%` that adjust the cognitive mix and regenerate unlocked questions.
 - **All NCERT Books (Class 1–12):** Includes 122 NCERT textbooks across Foundational, Preparatory, Middle, Secondary, and Senior Secondary streams (both New NEP/NCF and Classic editions).
 - **Light & Dark Mode:** Toggle cleanly between Google-style Light Mode and Dark Mode in the top-right header.
