@@ -7,28 +7,26 @@
   const STORAGE_THEME_KEY = "ncert_studio_theme_v1";
   const STORAGE_SAVED_KEY = "ncert_studio_saved_exams_v1";
   const STORAGE_TEACHER_KEY = "ncert_studio_teacher_v1";
-  const STORAGE_AD_STATS_KEY = "ncert_studio_ad_stats_v1";
+  const STORAGE_PAPER_COUNT_KEY = "ncert_studio_paper_count_v1";
 
   const state = {
     theme: "light",
     activeView: "designer",
-    teacher: null, // { teacherId, teacherName, schoolName, verifiedAt }
-    adStats: {
-      impressions: 0,
-      clicks: 0,
-      revenueInr: 0,
-      slotHits: {}
-    },
+    teacher: null, // { mobile, teacherName, verifiedAt }
+    papersCreated: 0,
+    pendingAction: null,
     selectedClass: 10,
     selectedStream: "All",
     selectedBookId: "c10-math",
     selectedChapters: [],
     difficulty: 50, // 10..100 step 10
-    totalMarks: 80,
+    totalMarks: 100,
     duration: "3 Hours",
+    paperMode: "standard",
     format: "balanced",
-    institution: "Central Model Senior Secondary School",
-    examTitle: "Periodic Assessment — NCERT Blueprint",
+    varietyCounts: null,
+    institution: "",
+    examTitle: "Periodic Assessment",
     showAnswers: false,
     previewShowAnswers: true,
     questions: [],
@@ -77,9 +75,8 @@
     );
   }
 
-  // ==================== MANDATORY MOBILE & GMAIL LOGIN (NO TEACHER ID REQUIRED) ====================
+  // ==================== LOGIN (FREE 1ST PAPER • MOBILE + NAME FOR 2ND PAPER) ====================
   const MOBILE_REGEX = /^[6-9]\d{9}$/;
-  const GMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@gmail\.com$/i;
 
   function normalizeMobile(raw) {
     let digits = String(raw || "").replace(/[\s\-()]/g, "");
@@ -93,10 +90,41 @@
     return Boolean(
       t &&
       MOBILE_REGEX.test(t.mobile || "") &&
-      GMAIL_REGEX.test(t.gmail || "") &&
       t.teacherName &&
-      t.schoolName
+      t.teacherName.trim().length >= 2
     );
+  }
+
+  function initPaperQuota() {
+    try {
+      const count = Number(localStorage.getItem(STORAGE_PAPER_COUNT_KEY) || "0");
+      state.papersCreated = Number.isFinite(count) && count > 0 ? Math.floor(count) : 0;
+    } catch (_) {
+      state.papersCreated = 0;
+    }
+    updatePaperQuotaStatus();
+  }
+
+  function markFirstPaperCreated() {
+    if (state.papersCreated < 1) {
+      state.papersCreated = 1;
+      try {
+        localStorage.setItem(STORAGE_PAPER_COUNT_KEY, "1");
+      } catch (_) {}
+      updatePaperQuotaStatus();
+    }
+  }
+
+  function updatePaperQuotaStatus() {
+    const el = $("paperQuotaStatus");
+    if (!el) return;
+    if (isTeacherSessionValid(state.teacher)) {
+      el.textContent = `Signed in (${state.teacher.teacherName}) • Unlimited exam papers`;
+    } else if (state.papersCreated === 0) {
+      el.textContent = "1st exam paper free without login • Mobile Number & Name required for 2nd paper";
+    } else {
+      el.textContent = "1 free paper used • Enter Mobile Number & Name to create a 2nd paper";
+    }
   }
 
   function initTeacherAuth() {
@@ -107,15 +135,12 @@
 
     if (isTeacherSessionValid(stored)) {
       state.teacher = stored;
-      state.institution = stored.schoolName;
-      if ($("institutionInput")) $("institutionInput").value = stored.schoolName;
     } else {
       state.teacher = null;
     }
     updateTeacherBadge();
-    if (!state.teacher) {
-      openTeacherModal(true);
-    }
+    updatePaperQuotaStatus();
+    // Do NOT open login modal on initial site load; login is required only when creating a 2nd paper
   }
 
   function updateTeacherBadge() {
@@ -125,18 +150,19 @@
     if (isTeacherSessionValid(state.teacher)) {
       btn.classList.add("verified");
       txt.textContent = state.teacher.teacherName;
-      btn.title = `Verified: ${state.teacher.teacherName} | Mobile: ${state.teacher.mobile} | ${state.teacher.gmail} — Click to edit or sign out`;
+      btn.title = `Account: ${state.teacher.teacherName} (${state.teacher.mobile}) — Stored only on website`;
     } else {
       btn.classList.remove("verified");
-      txt.textContent = "Login Required";
-      btn.title = "Mobile Number & @gmail.com login required";
+      txt.textContent = "Sign In";
+      btn.title = "1st paper free without login; Mobile Number + Name required for 2nd paper";
     }
   }
 
-  function openTeacherModal(mandatory = false) {
+  function openTeacherModal(reasonText = null) {
     const modal = $("teacherAuthModal");
-    const closeBtn = $("closeTeacherAuthBtn");
     const signOutBtn = $("signOutTeacherBtn");
+    const cancelBtn = $("cancelTeacherAuthBtn");
+    const subEl = $("teacherAuthSubtitle");
     const errEl = $("teacherAuthError");
     if (!modal) return;
 
@@ -144,31 +170,37 @@
     errEl.textContent = "";
 
     const isVerified = isTeacherSessionValid(state.teacher);
-    const lockOpen = mandatory || !isVerified;
-    modal.dataset.mandatory = String(lockOpen);
-    closeBtn.classList.toggle("hidden", lockOpen);
     signOutBtn.classList.toggle("hidden", !isVerified);
+    if (cancelBtn) cancelBtn.classList.toggle("hidden", isVerified);
+
+    if (subEl) {
+      subEl.textContent = reasonText ||
+        (isVerified
+          ? "Manage your account session or sign out. Your name never prints on exam papers."
+          : "Your 1st paper is free without login. Enter your Name and 10-digit Mobile Number to create a 2nd paper.");
+    }
 
     if (isVerified) {
       $("teacherMobileInput").value = state.teacher.mobile;
-      $("teacherGmailInput").value = state.teacher.gmail;
-      $("teacherNameInput").value = state.teacher.teacherName;
-      $("teacherSchoolInput").value = state.teacher.schoolName;
-    } else {
-      $("teacherSchoolInput").value = state.institution || "";
+      $("teacherNameInput").value = state.teacher.teacherName || "";
     }
 
     modal.classList.remove("hidden");
-    setTimeout(() => $("teacherMobileInput").focus(), 40);
+    setTimeout(() => $("teacherNameInput").focus(), 40);
   }
 
   function handleTeacherAuthSubmit(e) {
     e.preventDefault();
-    const mobileVal = normalizeMobile($("teacherMobileInput").value);
-    const gmailVal = $("teacherGmailInput").value.trim().toLowerCase();
     const nameVal = $("teacherNameInput").value.trim();
-    const schoolVal = $("teacherSchoolInput").value.trim();
+    const mobileVal = normalizeMobile($("teacherMobileInput").value);
     const errEl = $("teacherAuthError");
+
+    if (nameVal.length < 2) {
+      errEl.textContent = "Please enter your Name (stored only on this website, never printed on papers).";
+      errEl.classList.remove("hidden");
+      $("teacherNameInput").focus();
+      return;
+    }
 
     if (!MOBILE_REGEX.test(mobileVal)) {
       errEl.textContent = "Please enter a valid 10-digit Mobile Number (starting with 6–9, e.g. 9876543210).";
@@ -176,154 +208,57 @@
       $("teacherMobileInput").focus();
       return;
     }
-    if (!GMAIL_REGEX.test(gmailVal)) {
-      errEl.textContent = "A valid @gmail.com email address is mandatory (e.g., ananya.sharma@gmail.com).";
-      errEl.classList.remove("hidden");
-      $("teacherGmailInput").focus();
-      return;
-    }
-    if (nameVal.length < 2) {
-      errEl.textContent = "Please enter the Examiner / Teacher full name.";
-      errEl.classList.remove("hidden");
-      $("teacherNameInput").focus();
-      return;
-    }
-    if (schoolVal.length < 2) {
-      errEl.textContent = "Please enter your School or Institution name.";
-      errEl.classList.remove("hidden");
-      $("teacherSchoolInput").focus();
-      return;
-    }
 
     errEl.classList.add("hidden");
     state.teacher = {
       mobile: mobileVal,
-      gmail: gmailVal,
       teacherName: nameVal,
-      schoolName: schoolVal,
       verifiedAt: new Date().toISOString()
     };
-    state.institution = schoolVal;
-    $("institutionInput").value = schoolVal;
 
     try {
       localStorage.setItem(STORAGE_TEACHER_KEY, JSON.stringify(state.teacher));
     } catch (_) {}
 
     updateTeacherBadge();
+    updatePaperQuotaStatus();
     $("teacherAuthModal").classList.add("hidden");
-    renderDesignerPaper();
-    renderPrintablePreview();
-    showToast(`Logged in to NCERT EXAM DESIGNER (${nameVal})`);
+    showToast(`Signed in (${nameVal})`);
+
+    if (typeof state.pendingAction === "function") {
+      const fn = state.pendingAction;
+      state.pendingAction = null;
+      fn();
+    }
   }
 
   function signOutTeacher() {
     state.teacher = null;
+    state.pendingAction = null;
     try {
       localStorage.removeItem(STORAGE_TEACHER_KEY);
     } catch (_) {}
     updateTeacherBadge();
-    openTeacherModal(true);
-    showToast("Signed out — Mobile & Gmail required to continue");
+    updatePaperQuotaStatus();
+    $("teacherAuthModal").classList.add("hidden");
+    showToast("Signed out");
   }
 
-  function requireTeacherId() {
+  /**
+   * Allows opening the site & designing/printing the 1st paper freely.
+   * Requires Name & Mobile Number when attempting to create a 2nd paper.
+   */
+  function ensureCanCreatePaper(deferredAction = null) {
     if (isTeacherSessionValid(state.teacher)) {
       return true;
     }
-    openTeacherModal(true);
-    showToast("Mobile Number & @gmail.com login required");
+    if (state.papersCreated < 1) {
+      return true;
+    }
+    state.pendingAction = deferredAction || null;
+    openTeacherModal("Your 1st exam paper is complete. Enter your Name and 10-digit Mobile Number to create a 2nd paper.");
+    showToast("Sign in with Name & Mobile Number to create your 2nd paper");
     return false;
-  }
-
-  // ==================== REVENUE ADS (ACTIVE UNTIL EXAM PRINT) ====================
-  const AD_CREATIVES = {
-    "leaderboard-top": [
-      {
-        id: "ad_ncert_exemplar",
-        sponsor: "NCERT Practice Pro",
-        title: "Official-Pattern CBSE & NCERT Question Banks (Classes 1–12)",
-        desc: "Boost board exam readiness with curated HOTS, Case-Study, and Assertion–Reason practice sets.",
-        cta: "Explore Guides"
-      },
-      {
-        id: "ad_smart_omr",
-        sponsor: "EduScan OMR",
-        title: "Grade 100+ Student MCQ Answer Sheets in Seconds via Mobile Camera",
-        desc: "Zero-hardware optical grading built for Indian CBSE & State-board school teachers.",
-        cta: "Try Free Demo"
-      }
-    ],
-    "sidebar-partner": [
-      {
-        id: "ad_classroom_board",
-        sponsor: "TeachMate Suite",
-        title: "Interactive Lesson Slides & Lab Simulations for Classes 6–12",
-        desc: "Visualise Physics optics, Geometry theorems, and Chemistry reactions in class.",
-        cta: "View Plans"
-      },
-      {
-        id: "ad_stationery_hub",
-        sponsor: "Vidya Print & Paper",
-        title: "Bulk Examination Answer Booklets & School Printing Supplies",
-        desc: "GST-invoiced A4 sheets, graph papers, and sealed test booklets delivered to schools.",
-        cta: "Get Quote"
-      }
-    ],
-    "pre-print-banner": [
-      {
-        id: "ad_preprint_top",
-        sponsor: "BoardPrep Analytics",
-        title: "Track Chapter-Wise Student Weaknesses After Every Unit Test",
-        desc: "Ad-supported studio: ads generate platform revenue until printing — your exam paper prints 100% ad-free.",
-        cta: "Learn More"
-      }
-    ],
-    "pre-print-sponsor": [
-      {
-        id: "ad_preprint_modal",
-        sponsor: "National EdTech Partner",
-        title: "Free NCERT Digital Library & Teacher Assessment Tools",
-        desc: "Supported by educational sponsors so every school teacher gets free, unlimited exam printing without ads on paper.",
-        cta: "Visit Sponsor"
-      }
-    ]
-  };
-
-  function initAdSystem() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_AD_STATS_KEY) || "null");
-      if (saved && typeof saved.impressions === "number") {
-        state.adStats = saved;
-      }
-    } catch (_) {}
-
-    renderAdSlot("leaderboard-top", "adSlotTopInner");
-    renderAdSlot("sidebar-partner", "adSlotSidebarInner");
-    renderAdSlot("pre-print-banner", "adSlotPreviewInner");
-    updateAdRevenueChip();
-  }
-
-  function persistAdStats() {
-    try {
-      localStorage.setItem(STORAGE_AD_STATS_KEY, JSON.stringify(state.adStats));
-    } catch (_) {}
-  }
-
-  function recordAdImpression(slotName) {
-    state.adStats.impressions += 1;
-    state.adStats.revenueInr = Number((state.adStats.revenueInr + 0.45).toFixed(2));
-    state.adStats.slotHits[slotName] = (state.adStats.slotHits[slotName] || 0) + 1;
-    persistAdStats();
-    updateAdRevenueChip();
-  }
-
-  function recordAdClick(slotName, sponsorName) {
-    state.adStats.clicks += 1;
-    state.adStats.revenueInr = Number((state.adStats.revenueInr + 4.5).toFixed(2));
-    persistAdStats();
-    updateAdRevenueChip();
-    showToast(`Sponsored partner: ${sponsorName}`);
   }
 
   function shareAppLink() {
@@ -341,80 +276,6 @@
     } else {
       showToast("Share URL: " + global.location.href);
     }
-  }
-
-  function updateAdRevenueChip() {
-    const el = $("adRevenueChipText");
-    if (el) {
-      el.textContent = `₹${state.adStats.revenueInr.toFixed(2)}`;
-    }
-    const chip = $("adRevenueChip");
-    if (chip) {
-      chip.title = `Ad Revenue: ₹${state.adStats.revenueInr.toFixed(2)} (${state.adStats.impressions} impressions, ${state.adStats.clicks} clicks) • Active until exam print`;
-    }
-  }
-
-  function renderAdSlot(slotName, containerId) {
-    const container = $(containerId);
-    if (!container) return;
-    const list = AD_CREATIVES[slotName] || AD_CREATIVES["leaderboard-top"];
-    const creative = list[(state.adStats.impressions + slotName.length) % list.length];
-
-    container.innerHTML = `
-      <div>
-        <div class="ad-meta-row">
-          <span class="ad-sponsored-pill">Ad • Sponsored</span>
-          <span class="ad-slot-tag">${escapeHtml(creative.sponsor)} • Hidden on Exam Print</span>
-        </div>
-        <h4 class="ad-title">${escapeHtml(creative.title)}</h4>
-        <p class="ad-desc">${escapeHtml(creative.desc)}</p>
-      </div>
-      <div class="ad-actions">
-        <button type="button" class="ad-cta-btn" data-ad-click="${escapeHtml(slotName)}" data-ad-sponsor="${escapeHtml(creative.sponsor)}">${escapeHtml(creative.cta)} ↗</button>
-      </div>
-    `;
-
-    const btn = container.querySelector("button[data-ad-click]");
-    if (btn) {
-      btn.addEventListener("click", () => recordAdClick(slotName, creative.sponsor));
-    }
-    recordAdImpression(slotName);
-  }
-
-  function openAdRevenueModal() {
-    const body = $("adRevenueBody");
-    const hits = state.adStats.slotHits || {};
-    body.innerHTML = `
-      <div class="rev-stats-grid">
-        <div class="rev-stat-card">
-          <span class="rev-stat-val">₹${state.adStats.revenueInr.toFixed(2)}</span>
-          <span class="rev-stat-lbl">Est. Revenue (Until Print)</span>
-        </div>
-        <div class="rev-stat-card">
-          <span class="rev-stat-val">${state.adStats.impressions}</span>
-          <span class="rev-stat-lbl">Ad Impressions</span>
-        </div>
-        <div class="rev-stat-card">
-          <span class="rev-stat-val">${state.adStats.clicks}</span>
-          <span class="rev-stat-lbl">Sponsored Clicks</span>
-        </div>
-      </div>
-      <p class="card-subtitle" style="margin-bottom:12px;">
-        <strong>Print Policy:</strong> Ads run across the Exam Designer, NCERT Library, and Pre-Print screens to generate revenue. Once you print or export the question paper, <strong>0 ads</strong> are included on the printed sheet (enforced by <code>@media print</code> &amp; <code>.no-print</code>).
-      </p>
-      <div class="saved-paper-row"><span>Top Leaderboard Unit</span><strong>${hits["leaderboard-top"] || 0} views</strong></div>
-      <div class="saved-paper-row"><span>Designer Sidebar Partner</span><strong>${hits["sidebar-partner"] || 0} views</strong></div>
-      <div class="saved-paper-row"><span>Pre-Print Preview Banner</span><strong>${hits["pre-print-banner"] || 0} views</strong></div>
-      <div class="saved-paper-row"><span>Pre-Print Sponsor Dialog</span><strong>${hits["pre-print-sponsor"] || 0} views</strong></div>
-    `;
-    $("adRevenueModal").classList.remove("hidden");
-  }
-
-  function openPrePrintSponsorModal() {
-    if (!requireTeacherId()) return;
-    renderAdSlot("pre-print-sponsor", "adSlotPrePrintInner");
-    $("prePrintTeacherConfirm").textContent = `${state.teacher.teacherName} (${state.teacher.gmail})`;
-    $("prePrintAdModal").classList.remove("hidden");
   }
 
   // ==================== THEME (LIGHT / DARK MODE) ====================
@@ -436,12 +297,11 @@
     state.theme = theme === "dark" ? "dark" : "light";
     document.documentElement.setAttribute("data-theme", state.theme);
     const btn = $("themeToggleBtn");
-    const label = $("themeToggleLabel");
-    if (btn && label) {
+    if (btn) {
       const isDark = state.theme === "dark";
       btn.setAttribute("aria-pressed", String(isDark));
-      label.textContent = isDark ? "Light Mode" : "Dark Mode";
-      btn.title = isDark ? "Switch to Light Mode" : "Switch to Dark Mode";
+      btn.setAttribute("aria-label", isDark ? "Dark Mode active — Click for Light Mode" : "Light Mode active — Click for Dark Mode");
+      btn.title = isDark ? "Dark Mode (Click to switch to Light Mode)" : "Light Mode (Click to switch to Dark Mode)";
     }
     if (persist) {
       try {
@@ -543,6 +403,7 @@
   }
 
   function selectClass(cls) {
+    if (!ensureCanCreatePaper(() => selectClass(cls))) return;
     state.selectedClass = cls;
     state.selectedStream = "All";
     state.questions = []; // Prevent questions from prior class leaking into new class
@@ -673,24 +534,138 @@
     const book = getSelectedBook();
     const el = $("activeContextSummary");
     if (el && book) {
-      el.textContent = `Class ${book.classLevel} • ${book.subject} (${book.title}) • Difficulty: ${state.difficulty}%`;
+      el.textContent = `CBSE • Class ${book.classLevel} • ${formatSubjectLabel(book)} • Difficulty: ${state.difficulty}%`;
     }
   }
 
-  // ==================== EXAM GENERATION & RENDERING ====================
+  function syncMobileMode() {
+    const isMobile = global.innerWidth <= 768;
+    document.documentElement.classList.toggle("is-mobile", isMobile);
+    const searchEl = $("globalSearchInput");
+    if (searchEl) {
+      searchEl.placeholder = global.innerWidth <= 720
+        ? "Search NCERT Class 1–12 books…"
+        : "Search all NCERT books (CBSE Class 1–12) or chapters…";
+    }
+  }
+
+  // ==================== PAPER MODE (STANDARD 80 Q vs CUSTOMIZE) ====================
+  function setPaperMode(mode) {
+    state.paperMode = mode === "custom" ? "custom" : "standard";
+    const panel = $("customizePanel");
+    if (panel) panel.classList.toggle("hidden", state.paperMode !== "custom");
+    document.querySelectorAll("#paperModeToggle .mode-tab-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.mode === state.paperMode);
+    });
+    if (state.paperMode === "standard") {
+      initVarietyCounts("balanced");
+    } else {
+      renderVarietyBuilder();
+    }
+  }
+
+  function initVarietyCounts(preset = "balanced") {
+    state.format = preset;
+    state.varietyCounts = global.ExamEngine.getPresetBlueprint(preset);
+    if ($("patternSelect")) $("patternSelect").value = preset;
+    renderVarietyBuilder();
+  }
+
+  function computeVarietyTotals() {
+    let qCount = 0;
+    let mTotal = 0;
+    global.ExamEngine.VARIETY_META.forEach(v => {
+      const cfg = (state.varietyCounts && state.varietyCounts[v.type]) || { count: 0, marks: v.defaultMarks };
+      qCount += Number(cfg.count) || 0;
+      mTotal += (Number(cfg.count) || 0) * (Number(cfg.marks) || v.defaultMarks);
+    });
+    state.totalMarks = mTotal;
+    return { qCount, mTotal };
+  }
+
+  function updateBlueprintSummaryBadge() {
+    const { qCount, mTotal } = computeVarietyTotals();
+    const badge = $("blueprintTotalBadge");
+    if (badge) badge.textContent = `${qCount} Q • ${mTotal}m`;
+  }
+
+  function renderVarietyBuilder() {
+    const container = $("varietyBuilderGrid");
+    if (!container) return;
+    if (!state.varietyCounts) {
+      state.varietyCounts = global.ExamEngine.getPresetBlueprint(state.format || "balanced");
+    }
+
+    container.innerHTML = "";
+    global.ExamEngine.VARIETY_META.forEach(meta => {
+      const cur = state.varietyCounts[meta.type] || { count: 0, marks: meta.defaultMarks };
+      const row = document.createElement("div");
+      row.className = "variety-row";
+
+      row.innerHTML = `
+        <div class="variety-name">
+          ${escapeHtml(meta.label)}
+          <span class="variety-sub">${cur.count} × ${cur.marks}m = ${cur.count * cur.marks} marks</span>
+        </div>
+        <div class="stepper-wrap">
+          <button type="button" class="stepper-btn" data-step="-1" data-vtype="${meta.type}" aria-label="Decrease ${escapeHtml(meta.label)}">−</button>
+          <input type="number" class="stepper-input" min="0" max="50" value="${cur.count}" data-vcount="${meta.type}" aria-label="${escapeHtml(meta.label)} count" />
+          <button type="button" class="stepper-btn" data-step="1" data-vtype="${meta.type}" aria-label="Increase ${escapeHtml(meta.label)}">+</button>
+        </div>
+        <select class="variety-marks-select" data-vmarks="${meta.type}" aria-label="Marks per ${escapeHtml(meta.label)}">
+          ${[1, 2, 3, 4, 5, 6, 8, 10].map(m => `<option value="${m}"${Number(cur.marks) === m ? " selected" : ""}>${m}m each</option>`).join("")}
+        </select>
+      `;
+      container.appendChild(row);
+    });
+    updateBlueprintSummaryBadge();
+  }
+
   function buildExamFromState() {
     const book = getSelectedBook();
     if (!book) return;
+    computeVarietyTotals();
     state.questions = global.ExamEngine.generateExamPaper({
       book,
       selectedChapters: state.selectedChapters,
       difficulty: state.difficulty,
-      totalMarks: state.totalMarks,
-      format: state.format,
+      varietyCounts: state.varietyCounts,
       existingQuestions: state.questions
     });
     renderDesignerPaper();
     renderPrintablePreview();
+  }
+
+  function formatSubjectLabel(book) {
+    if (!book) return "";
+    const subj = String(book.subject || "").trim();
+    const title = String(book.title || "").trim();
+    if (!subj) return title;
+    if (title.toLowerCase().startsWith(subj.toLowerCase())) return title;
+    return `${subj} (${title})`;
+  }
+
+  function renderMatchPairsHtml(pairs) {
+    if (!Array.isArray(pairs) || pairs.length === 0) return "";
+    // Deterministic clean shuffle order for Column B: [2, 0, 3, 1] when 4 items
+    const rightItems = pairs.map((p, i) => ({ label: String.fromCharCode(97 + i), text: p.right }));
+    const shifted = rightItems.length >= 4
+      ? [rightItems[2], rightItems[0], rightItems[3], rightItems[1]].concat(rightItems.slice(4))
+      : rightItems.slice().reverse();
+
+    const rows = pairs.map((p, i) => `
+      <tr>
+        <td><strong>${i + 1}.</strong> ${escapeHtml(p.left)}</td>
+        <td><strong>(${String.fromCharCode(97 + i)})</strong> ${escapeHtml((shifted[i] || rightItems[i]).text)}</td>
+      </tr>
+    `).join("");
+
+    return `
+      <table class="q-match-table">
+        <thead><tr><th>Column A</th><th>Column B</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
   }
 
   function renderDesignerPaper() {
@@ -702,27 +677,30 @@
     $("statMarks").textContent = String(totalMarks);
     $("statDifficulty").textContent = `${state.difficulty}%`;
 
-    // Render clean Exam Paper Header Preview (no difficulty or teacher ID printed on paper)
+    const schoolHtml = state.institution.trim()
+      ? `<h2 class="paper-school">${escapeHtml(state.institution.trim())}</h2>`
+      : "";
+
+    // Clean Paper Header Preview (never includes Teacher Name, Mobile Number, Difficulty %, or General Instructions)
     $("paperHeaderPreview").innerHTML = `
-      <h2 class="paper-school">${escapeHtml(state.institution)}</h2>
+      ${schoolHtml}
       <div class="paper-exam-title">${escapeHtml(state.examTitle)}</div>
       <div class="paper-meta-bar">
-        <span>Class: ${book.classLevel}</span>
-        <span>Subject: ${escapeHtml(book.subject)} (${escapeHtml(book.title)})</span>
+        <span>Class: ${book.classLevel} (CBSE Board)</span>
+        <span>Subject: ${escapeHtml(formatSubjectLabel(book))}</span>
         <span>Time Allowed: ${escapeHtml(state.duration)}</span>
         <span>Max Marks: ${totalMarks}</span>
-      </div>
-      <div class="paper-instructions">
-        <strong>General Instructions:</strong>
-        <ul>
-          <li>All questions are compulsory unless internal choice is indicated.</li>
-          <li>Read each question carefully before answering and write answers neatly.</li>
-          <li>Draw neat labelled diagrams wherever applicable.</li>
-        </ul>
       </div>
     `;
 
     const listEl = $("designerQuestionsList");
+    const bottomBar = $("bottomPaperActions");
+    if (bottomBar) {
+      bottomBar.classList.toggle("hidden", totalQ === 0);
+      if ($("bottomPaperSummary")) {
+        $("bottomPaperSummary").textContent = `${totalQ} Questions • ${totalMarks} Marks Ready`;
+      }
+    }
     if (totalQ === 0) {
       listEl.innerHTML = `
         <div class="empty-paper-state">
@@ -761,8 +739,10 @@
           `</div>`;
       }
 
+      const matchHtml = q.pairs && q.pairs.length > 0 ? renderMatchPairsHtml(q.pairs) : "";
+
       const answerHtml = state.showAnswers
-        ? `<div class="q-answer-box"><strong>Answer / Marking Key:</strong> ${escapeHtml(q.answer || "Refer NCERT textbook.")}</div>`
+        ? `<div class="q-answer-box"><strong>Answer / Solution Key:</strong> ${escapeHtml(q.answer || "Refer board textbook solution steps.")}</div>`
         : "";
 
       card.innerHTML = `
@@ -776,6 +756,7 @@
             </div>
             <p class="q-prompt">${escapeHtml(q.prompt)}</p>
             ${optionsHtml}
+            ${matchHtml}
             ${answerHtml}
           </div>
           <div class="q-controls no-print">
@@ -861,8 +842,9 @@
   }
 
   function toggleOptionsField() {
-    const isMcq = $("qTypeInput").value === "MCQ";
-    $("qOptionsGroup").classList.toggle("hidden", !isMcq);
+    const t = $("qTypeInput").value;
+    const hasOpts = t === "MCQ" || t === "AR" || t === "TF";
+    $("qOptionsGroup").classList.toggle("hidden", !hasOpts);
   }
 
   function saveQuestionFromModal(e) {
@@ -874,23 +856,14 @@
     const chapter = $("qChapterInput").value.trim() || "General";
     const prompt = $("qPromptInput").value.trim();
     const answer = $("qAnswerInput").value.trim();
-    const options = type === "MCQ"
+    const options = (type === "MCQ" || type === "AR" || type === "TF")
       ? $("qOptionsInput").value.split("\n").map(s => s.trim()).filter(Boolean)
       : null;
-
-    const sectionNames = {
-      MCQ: "Section A — Multiple Choice & Assertion-Reason",
-      VSA: "Section B — Very Short Answer",
-      SA: "Section C — Short Answer",
-      LA: "Section D — Long Answer",
-      CASE: "Section E — Case-Based / Source-Based"
-    };
 
     if (editId) {
       const target = state.questions.find(q => q.id === editId);
       if (target) {
         target.type = type;
-        target.section = sectionNames[type] || target.section;
         target.marks = marks;
         target.diff = diff;
         target.chapter = chapter;
@@ -898,21 +871,28 @@
         target.options = options;
         target.answer = answer;
         target.locked = true;
+        target.verifyStatus = "unverified";
+        target.verifyNote = "";
       }
+      global.ExamEngine.assignSectionsDynamically(state.questions);
       showToast("Question updated and locked");
     } else {
       state.questions.push({
         id: "q_custom_" + Date.now(),
-        section: sectionNames[type] || "Section C — Short Answer",
+        section: "",
         type,
         marks,
         diff,
         chapter,
         prompt,
         options,
+        pairs: null,
         answer,
-        locked: true
+        locked: true,
+        verifyStatus: "unverified",
+        verifyNote: ""
       });
+      global.ExamEngine.assignSectionsDynamically(state.questions);
       showToast("Custom question added");
     }
 
@@ -1004,11 +984,11 @@
       return true;
     });
 
-    $("libraryCountBadge").textContent = `${filtered.length} NCERT ${filtered.length === 1 ? "Book" : "Books"}`;
+    $("libraryCountBadge").textContent = `${filtered.length} ${filtered.length === 1 ? "Book" : "Books"}`;
     grid.innerHTML = "";
 
     if (filtered.length === 0) {
-      grid.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;padding:36px;">No NCERT textbooks match those filters.</div>`;
+      grid.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;padding:36px;">No textbooks match those filters.</div>`;
       return;
     }
 
@@ -1056,7 +1036,7 @@
   }
 
   function loadBookIntoDesigner(bookId, specificChapter = null) {
-    if (!requireTeacherId()) return;
+    if (!ensureCanCreatePaper(() => loadBookIntoDesigner(bookId, specificChapter))) return;
     const book = global.NCERT_CATALOG.find(b => b.id === bookId);
     if (!book) return;
 
@@ -1075,6 +1055,7 @@
     }
 
     buildExamFromState();
+    markFirstPaperCreated();
     switchView("designer");
     showToast(`Loaded ${book.title} (Class ${book.classLevel})`);
   }
@@ -1129,7 +1110,7 @@
 
     dropdown.innerHTML = "";
     if (hits.length === 0) {
-      dropdown.innerHTML = `<div class="search-empty">No NCERT books or chapters found for "${escapeHtml(query)}".</div>`;
+      dropdown.innerHTML = `<div class="search-empty">No textbooks or chapters found for "${escapeHtml(query)}".</div>`;
     } else {
       hits.slice(0, 12).forEach(hit => {
         const item = document.createElement("button");
@@ -1157,25 +1138,18 @@
     const book = getSelectedBook();
     const totalMarks = state.questions.reduce((s, q) => s + Number(q.marks || 0), 0);
     const sheet = $("printablePaperSheet");
+    const schoolBanner = state.institution.trim() ? `<h1>${escapeHtml(state.institution.trim())}</h1>` : "";
 
     let html = `
       <div class="a4-header">
-        <h1>${escapeHtml(state.institution)}</h1>
+        ${schoolBanner}
         <h2>${escapeHtml(state.examTitle)}</h2>
         <div class="a4-meta-row">
-          <span>Class: ${book.classLevel}</span>
-          <span>Subject: ${escapeHtml(book.subject)} (${escapeHtml(book.title)})</span>
+          <span>Class: ${book.classLevel} (CBSE Board)</span>
+          <span>Subject: ${escapeHtml(formatSubjectLabel(book))}</span>
           <span>Time: ${escapeHtml(state.duration)}</span>
           <span>Max. Marks: ${totalMarks}</span>
         </div>
-      </div>
-      <div class="a4-instructions">
-        <strong>General Instructions:</strong>
-        <ul>
-          <li>Please check that this question paper contains ${state.questions.length} printed questions.</li>
-          <li>Read each question carefully before answering and write answers neatly.</li>
-          <li>All questions are compulsory. Marks are indicated against each question.</li>
-        </ul>
       </div>
     `;
 
@@ -1197,6 +1171,7 @@
           q.options.map((o, i) => `<div>(${labels[i] || i + 1}) ${escapeHtml(o)}</div>`).join("") +
           `</div>`;
       }
+      const matchHtml = q.pairs && q.pairs.length > 0 ? renderMatchPairsHtml(q.pairs) : "";
 
       html += `
         <div class="a4-q">
@@ -1205,6 +1180,7 @@
             <div class="a4-q-marks">[${q.marks}]</div>
           </div>
           ${opts}
+          ${matchHtml}
         </div>
       `;
     });
@@ -1234,11 +1210,12 @@
   }
 
   function exportMarkdown() {
-    if (!requireTeacherId()) return;
+    markFirstPaperCreated();
     const book = getSelectedBook();
     const totalMarks = state.questions.reduce((s, q) => s + Number(q.marks || 0), 0);
-    let md = `# ${state.institution}\n## ${state.examTitle}\n\n`;
-    md += `**Class:** ${book.classLevel} | **Subject:** ${book.subject} (${book.title}) | **Time:** ${state.duration} | **Max Marks:** ${totalMarks}\n\n---\n\n`;
+    let md = state.institution.trim() ? `# ${state.institution.trim()}\n` : "";
+    md += `## ${state.examTitle}\n\n`;
+    md += `**Class:** ${book.classLevel} (CBSE Board) | **Subject:** ${formatSubjectLabel(book)} | **Time:** ${state.duration} | **Max Marks:** ${totalMarks}\n\n---\n\n`;
     let sec = null;
     const labels = ["A", "B", "C", "D"];
     state.questions.forEach((q, i) => {
@@ -1249,6 +1226,9 @@
       md += `**Q${i + 1}.** ${q.prompt} **[${q.marks} Marks]**\n`;
       if (q.options && q.options.length) {
         q.options.forEach((o, j) => { md += `- (${labels[j] || j + 1}) ${o}\n`; });
+      }
+      if (q.pairs && q.pairs.length) {
+        q.pairs.forEach((p, j) => { md += `- ${j + 1}. ${p.left}  |  (${String.fromCharCode(97 + j)}) ${p.right}\n`; });
       }
       md += `\n`;
     });
@@ -1263,7 +1243,7 @@
   }
 
   function exportDoc() {
-    if (!requireTeacherId()) return;
+    markFirstPaperCreated();
     const book = getSelectedBook();
     const sheetHtml = $("printablePaperSheet").innerHTML;
     const docHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(state.examTitle)}</title><style>body{font-family:Calibri,Arial,sans-serif;line-height:1.45;padding:24px;}h1,h2{text-align:center;margin:4px 0;}.a4-meta-row{display:flex;justify-content:space-between;border-top:1px solid #444;border-bottom:1px solid #444;padding:6px 0;font-weight:bold;margin-bottom:12px;}.a4-section-title{font-weight:bold;margin-top:16px;border-bottom:1px solid #888;}.a4-q{margin:10px 0;}.a4-q-head{display:flex;justify-content:space-between;}</style></head><body>${sheetHtml}</body></html>`;
@@ -1272,15 +1252,13 @@
   }
 
   function exportJson() {
-    if (!requireTeacherId()) return;
+    markFirstPaperCreated();
     const book = getSelectedBook();
     const payload = {
       appName: "NCERT EXAM DESIGNER",
-      institution: state.institution,
+      board: "CBSE Board",
+      institution: state.institution.trim(),
       examTitle: state.examTitle,
-      teacherName: state.teacher.teacherName,
-      mobile: state.teacher.mobile,
-      gmail: state.teacher.gmail,
       classLevel: book.classLevel,
       book: { id: book.id, title: book.title, subject: book.subject },
       difficultyPercent: state.difficulty,
@@ -1305,16 +1283,21 @@
   }
 
   function saveCurrentExam() {
-    if (!requireTeacherId()) return;
-    const book = getSelectedBook();
     const saved = getSavedExams();
+    if (saved.length >= 1 && !isTeacherSessionValid(state.teacher)) {
+      state.pendingAction = saveCurrentExam;
+      openTeacherModal("Your 1st paper can be saved without login. Enter your Name and Mobile Number to save additional papers.");
+      showToast("Login required to save additional papers");
+      return;
+    }
+    markFirstPaperCreated();
+    const book = getSelectedBook();
     const totalMarks = state.questions.reduce((s, q) => s + Number(q.marks || 0), 0);
     saved.unshift({
       id: "exam_" + Date.now(),
       savedAt: new Date().toLocaleString(),
-      teacherName: state.teacher.teacherName,
-      mobile: state.teacher.mobile,
-      gmail: state.teacher.gmail,
+      teacherName: state.teacher ? state.teacher.teacherName : "Guest Examiner",
+      mobile: state.teacher ? state.teacher.mobile : null,
       institution: state.institution,
       examTitle: state.examTitle,
       classLevel: book.classLevel,
@@ -1323,6 +1306,8 @@
       subject: book.subject,
       difficulty: state.difficulty,
       totalMarks,
+      format: state.format || "custom",
+      varietyCounts: JSON.parse(JSON.stringify(state.varietyCounts || {})),
       duration: state.duration,
       selectedChapters: state.selectedChapters.slice(),
       questions: state.questions.slice()
@@ -1374,14 +1359,9 @@
     });
     if (viewName === "preview") {
       renderPrintablePreview();
-      renderAdSlot("pre-print-banner", "adSlotPreviewInner");
     }
     if (viewName === "library") {
       renderLibraryBooks();
-      renderAdSlot("leaderboard-top", "adSlotTopInner");
-    }
-    if (viewName === "designer") {
-      renderAdSlot("leaderboard-top", "adSlotTopInner");
     }
   }
 
@@ -1389,25 +1369,28 @@
   function bindEvents() {
     $("themeToggleBtn").addEventListener("click", toggleTheme);
 
-    // Teacher ID Gate bindings
-    $("teacherBadgeBtn").addEventListener("click", () => openTeacherModal(false));
+    // Account Login Modal bindings
+    $("teacherBadgeBtn").addEventListener("click", () => openTeacherModal());
     $("closeTeacherAuthBtn").addEventListener("click", () => {
-      if (isTeacherSessionValid(state.teacher)) $("teacherAuthModal").classList.add("hidden");
+      state.pendingAction = null;
+      $("teacherAuthModal").classList.add("hidden");
+    });
+    $("cancelTeacherAuthBtn").addEventListener("click", () => {
+      state.pendingAction = null;
+      $("teacherAuthModal").classList.add("hidden");
     });
     $("teacherAuthForm").addEventListener("submit", handleTeacherAuthSubmit);
     $("signOutTeacherBtn").addEventListener("click", signOutTeacher);
 
-    // Share & Pre-Print Sponsor Modal bindings
+    // Privacy Policy Modal bindings
+    $("openPrivacyBtn").addEventListener("click", () => $("privacyModal").classList.remove("hidden"));
+    $("authPrivacyLinkBtn").addEventListener("click", () => $("privacyModal").classList.remove("hidden"));
+    if ($("bottomPrivacyBtn")) $("bottomPrivacyBtn").addEventListener("click", () => $("privacyModal").classList.remove("hidden"));
+    $("closePrivacyModalBtn").addEventListener("click", () => $("privacyModal").classList.add("hidden"));
+    $("acceptPrivacyBtn").addEventListener("click", () => $("privacyModal").classList.add("hidden"));
+
+    // Share link
     $("shareSiteBtn").addEventListener("click", shareAppLink);
-    if ($("closeAdRevenueBtn")) {
-      $("closeAdRevenueBtn").addEventListener("click", () => $("adRevenueModal").classList.add("hidden"));
-    }
-    $("closePrePrintModalBtn").addEventListener("click", () => $("prePrintAdModal").classList.add("hidden"));
-    $("cancelPrePrintBtn").addEventListener("click", () => $("prePrintAdModal").classList.add("hidden"));
-    $("confirmPrintPaperBtn").addEventListener("click", () => {
-      $("prePrintAdModal").classList.add("hidden");
-      global.print();
-    });
 
     $("brandHomeBtn").addEventListener("click", () => switchView("designer"));
 
@@ -1417,7 +1400,19 @@
 
     // Book Select
     $("bookSelect").addEventListener("change", e => {
-      state.selectedBookId = e.target.value;
+      const nextBookId = e.target.value;
+      const prevBookId = state.selectedBookId;
+      if (!ensureCanCreatePaper(() => {
+        $("bookSelect").value = nextBookId;
+        state.selectedBookId = nextBookId;
+        state.questions = [];
+        onBookChanged();
+        buildExamFromState();
+      })) {
+        e.target.value = prevBookId;
+        return;
+      }
+      state.selectedBookId = nextBookId;
       state.questions = []; // Reset questions when switching book
       onBookChanged();
       buildExamFromState();
@@ -1450,38 +1445,128 @@
       });
     });
 
-    // Blueprint metadata listeners
+    // Difficulty slider bindings above; Variety Customizer Stepper, Count Input & Marks Select below
+    $("varietyBuilderGrid").addEventListener("click", e => {
+      const btn = e.target.closest("button[data-step]");
+      if (!btn) return;
+      const type = btn.dataset.vtype;
+      const delta = Number(btn.dataset.step);
+      const cur = state.varietyCounts[type];
+      if (!cur) return;
+      cur.count = Math.max(0, Math.min(50, (Number(cur.count) || 0) + delta));
+      state.format = "custom";
+      $("patternSelect").value = "custom";
+      renderVarietyBuilder();
+    });
+
+    $("varietyBuilderGrid").addEventListener("input", e => {
+      const inp = e.target.closest("input[data-vcount]");
+      if (!inp) return;
+      const type = inp.dataset.vcount;
+      if (!state.varietyCounts[type]) return;
+      state.varietyCounts[type].count = Math.max(0, Math.min(50, Number(inp.value) || 0));
+      state.format = "custom";
+      $("patternSelect").value = "custom";
+      updateBlueprintSummaryBadge();
+    });
+
+    $("varietyBuilderGrid").addEventListener("change", e => {
+      const sel = e.target.closest("select[data-vmarks]");
+      if (sel) {
+        const type = sel.dataset.vmarks;
+        if (!state.varietyCounts[type]) return;
+        state.varietyCounts[type].marks = Math.max(1, Number(sel.value) || 1);
+        state.format = "custom";
+        $("patternSelect").value = "custom";
+        renderVarietyBuilder();
+      } else if (e.target.matches("input[data-vcount]")) {
+        renderVarietyBuilder();
+      }
+    });
+
+    $("resetCountsBtn").addEventListener("click", () => {
+      initVarietyCounts("balanced");
+      showToast("Reset to Standard 80-Question counts");
+    });
+
+    // Paper Mode Switcher (Standard 80 Q vs Customize Questions)
+    if ($("paperModeToggle")) {
+      $("paperModeToggle").addEventListener("click", e => {
+        const btn = e.target.closest("button[data-mode]");
+        if (!btn) return;
+        setPaperMode(btn.dataset.mode);
+      });
+    }
+
+    // Blueprint metadata & Time Duration (Standard + Custom Time) listeners
     $("institutionInput").addEventListener("input", e => {
-      state.institution = e.target.value || "School Examination";
+      state.institution = e.target.value || "";
       renderDesignerPaper();
+      renderPrintablePreview();
     });
     $("examTitleInput").addEventListener("input", e => {
       state.examTitle = e.target.value || "Examination Paper";
       renderDesignerPaper();
-    });
-    $("totalMarksSelect").addEventListener("change", e => {
-      state.totalMarks = Number(e.target.value);
-      buildExamFromState();
+      renderPrintablePreview();
     });
     $("durationSelect").addEventListener("change", e => {
-      state.duration = e.target.value;
+      const val = e.target.value;
+      const customWrap = $("customDurationGroup");
+      if (val === "custom") {
+        if (customWrap) customWrap.classList.remove("hidden");
+        const typed = $("customDurationInput") ? $("customDurationInput").value.trim() : "";
+        state.duration = typed || "45 Mins";
+        if ($("customDurationInput")) setTimeout(() => $("customDurationInput").focus(), 30);
+      } else {
+        if (customWrap) customWrap.classList.add("hidden");
+        state.duration = val;
+      }
       renderDesignerPaper();
       renderPrintablePreview();
     });
+    if ($("customDurationInput")) {
+      $("customDurationInput").addEventListener("input", e => {
+        if ($("durationSelect").value === "custom") {
+          state.duration = e.target.value.trim() || "Custom Time";
+          renderDesignerPaper();
+          renderPrintablePreview();
+        }
+      });
+    }
     $("patternSelect").addEventListener("change", e => {
-      state.format = e.target.value;
-      buildExamFromState();
+      const val = e.target.value;
+      if (val !== "custom") {
+        initVarietyCounts(val);
+        buildExamFromState();
+      }
     });
 
-    $("generateExamBtn").addEventListener("click", () => {
-      if (!requireTeacherId()) return;
+    const triggerGeneratePaper = () => {
       if (state.selectedChapters.length === 0) {
         showToast("Please select at least 1 chapter (or click All) to generate questions.");
         return;
       }
+      const { qCount } = computeVarietyTotals();
+      if (qCount === 0) {
+        showToast("Set at least 1 question count before generating.");
+        return;
+      }
+      if (!ensureCanCreatePaper(triggerGeneratePaper)) return;
+
+      const wasFirst = state.papersCreated < 1;
       buildExamFromState();
-      showToast(`Generated Class ${state.selectedClass} paper at ${state.difficulty}% difficulty`);
-    });
+      markFirstPaperCreated();
+      if (global.innerWidth <= 1080 && $("designerPaperCanvas")) {
+        $("designerPaperCanvas").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      showToast(
+        wasFirst && !isTeacherSessionValid(state.teacher)
+          ? `1st paper generated (${qCount} questions)! Login required for 2nd paper.`
+          : `Generated ${qCount} questions (CBSE Class ${state.selectedClass})`
+      );
+    };
+
+    $("generateExamBtn").addEventListener("click", triggerGeneratePaper);
 
     $("showAnswersToggle").addEventListener("change", e => {
       state.showAnswers = e.target.checked;
@@ -1498,7 +1583,6 @@
 
     // Custom Question Modal
     $("openAddQuestionModalBtn").addEventListener("click", () => {
-      if (!requireTeacherId()) return;
       openQuestionModal(null);
     });
     $("closeQuestionModalBtn").addEventListener("click", () => $("questionModal").classList.add("hidden"));
@@ -1506,8 +1590,18 @@
     $("qTypeInput").addEventListener("change", toggleOptionsField);
     $("questionModalForm").addEventListener("submit", saveQuestionFromModal);
 
-    // Search
-    $("globalSearchInput").addEventListener("input", handleSearchInput);
+    // Search (Global Header Bar + Dedicated Library Catalog Search)
+    $("globalSearchInput").addEventListener("input", () => {
+      if ($("librarySearchInput")) $("librarySearchInput").value = $("globalSearchInput").value;
+      handleSearchInput();
+    });
+    if ($("librarySearchInput")) {
+      $("librarySearchInput").addEventListener("input", () => {
+        $("globalSearchInput").value = $("librarySearchInput").value;
+        state.libQuery = $("librarySearchInput").value.trim().toLowerCase();
+        renderLibraryBooks();
+      });
+    }
     $("globalSearchInput").addEventListener("keydown", e => {
       if (e.key === "Enter") {
         const firstHit = $("searchDropdown").querySelector(".search-result-item");
@@ -1519,6 +1613,7 @@
     });
     $("clearSearchBtn").addEventListener("click", () => {
       $("globalSearchInput").value = "";
+      if ($("librarySearchInput")) $("librarySearchInput").value = "";
       handleSearchInput();
     });
     document.addEventListener("click", e => {
@@ -1535,11 +1630,12 @@
         $("questionModal").classList.add("hidden");
         $("bookDetailModal").classList.add("hidden");
         $("savedModal").classList.add("hidden");
-        $("adRevenueModal").classList.add("hidden");
-        $("prePrintAdModal").classList.add("hidden");
-        if (state.teacher) $("teacherAuthModal").classList.add("hidden");
+        $("privacyModal").classList.add("hidden");
+        $("teacherAuthModal").classList.add("hidden");
+        state.pendingAction = null;
       }
     });
+    global.addEventListener("resize", syncMobileMode);
 
     // Library cards click delegation
     $("libraryBooksGrid").addEventListener("click", e => {
@@ -1555,12 +1651,28 @@
       if (state.activeModalBookId) loadBookIntoDesigner(state.activeModalBookId);
     });
 
-    // Preview & Exports
+    // Preview & Exports (top bar + bottom post-questions bar)
     $("goPreviewBtn").addEventListener("click", () => {
-      if (!requireTeacherId()) return;
       switchView("preview");
+      window.scrollTo({ top: 0, behavior: "smooth" });
     });
-    $("printPaperBtn").addEventListener("click", openPrePrintSponsorModal);
+    if ($("bottomPrintViewBtn")) {
+      $("bottomPrintViewBtn").addEventListener("click", () => {
+        switchView("preview");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+    if ($("bottomDirectPrintBtn")) {
+      $("bottomDirectPrintBtn").addEventListener("click", () => {
+        renderPrintablePreview();
+        markFirstPaperCreated();
+        global.print();
+      });
+    }
+    $("printPaperBtn").addEventListener("click", () => {
+      markFirstPaperCreated();
+      global.print();
+    });
     $("exportMdBtn").addEventListener("click", exportMarkdown);
     $("exportDocBtn").addEventListener("click", exportDoc);
     $("exportJsonBtn").addEventListener("click", exportJson);
@@ -1576,7 +1688,6 @@
       const loadBtn = e.target.closest("button[data-load-exam]");
       const delBtn = e.target.closest("button[data-del-exam]");
       if (loadBtn) {
-        if (!requireTeacherId()) return;
         const saved = getSavedExams();
         const found = saved.find(x => x.id === loadBtn.dataset.loadExam);
         if (found) {
@@ -1585,16 +1696,26 @@
           state.selectedClass = found.classLevel;
           state.selectedBookId = found.bookId;
           state.duration = found.duration;
-          if (found.totalMarks) {
+          if (found.varietyCounts) {
+            state.varietyCounts = found.varietyCounts;
+            state.format = found.format || "custom";
+            $("patternSelect").value = state.format;
+            renderVarietyBuilder();
+          } else if (found.totalMarks) {
             state.totalMarks = Number(found.totalMarks);
-            const marksSel = $("totalMarksSelect");
-            if (Array.from(marksSel.options).some(o => Number(o.value) === state.totalMarks)) {
-              marksSel.value = String(state.totalMarks);
-            }
           }
-          $("institutionInput").value = found.institution;
+          $("institutionInput").value = found.institution || "";
           $("examTitleInput").value = found.examTitle;
-          $("durationSelect").value = found.duration;
+          const durSel = $("durationSelect");
+          const hasStdDur = Array.from(durSel.options).some(o => o.value === found.duration);
+          if (hasStdDur) {
+            durSel.value = found.duration;
+            if ($("customDurationGroup")) $("customDurationGroup").classList.add("hidden");
+          } else {
+            durSel.value = "custom";
+            if ($("customDurationGroup")) $("customDurationGroup").classList.remove("hidden");
+            if ($("customDurationInput")) $("customDurationInput").value = found.duration || "";
+          }
           renderClassPills();
           renderStreamFilter();
           populateBooksDropdown(found.bookId);
@@ -1618,8 +1739,11 @@
 
   function init() {
     initTheme();
+    syncMobileMode();
+    initPaperQuota();
     initTeacherAuth();
-    initAdSystem();
+    setPaperMode("standard");
+    if ($("institutionInput")) $("institutionInput").value = state.institution;
     renderClassPills();
     renderStreamFilter();
     populateBooksDropdown("c10-math");
